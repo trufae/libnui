@@ -1,0 +1,75 @@
+[package]
+name = "libnui"
+version = "0.1.0"
+language = "c"
+toolchain = "cc"
+
+[build]
+includes = ["src"]
+flags = ["-std=c11"]
+defines = ["NUI_CFPKG"]
+
+[features]
+default = ["cocoa"]
+
+[features.cocoa]
+ldflags = ["-framework", "AppKit", "-framework", "CoreGraphics", "-lobjc"]
+
+[features.gtk4]
+pkg-config = ["gtk4 >= 4.10"]
+flags = ["-Wno-deprecated-declarations"]
+
+[features.win32]
+libs = ["user32", "gdi32", "comctl32", "comdlg32"]
+
+[features.term]
+libs = ["ncurses"]
+
+[vars]
+VTK_DIR = "../vtk"
+
+[features.libvtk]
+includes = ["${VTK_DIR}/include"]
+ldflags = ["-L${VTK_DIR}/build", "-Wl,-rpath,${VTK_DIR}/build"]
+libs = ["vtk"]
+
+[group.cocoa]
+feature = "cocoa"
+sources = ["src/cocoa.c"]
+
+[group.gtk4]
+feature = "gtk4"
+sources = ["src/gtk4.c"]
+
+[group.win32]
+feature = "win32"
+sources = ["src/win32.c"]
+
+[group.term]
+feature = "term"
+sources = ["src/term.c"]
+
+[group.libvtk]
+feature = "libvtk"
+sources = ["src/libvtk.c"]
+
+[lib]
+name = "nui"
+path = "src/nui.c"
+sources = ["src/nui.c"]
+groups = ["cocoa", "gtk4", "win32", "term", "libvtk"]
+type = ["static"]
+
+[[bin]]
+name = "libnui"
+path = "tests/smoke.c"
+links = ["nui"]
+
+[[bin]]
+name = "core"
+path = "tests/core.c"
+links = ["nui"]
+
+[task.test]
+depends = ["build"]
+command = "{out}/bin/core && {out}/bin/libnui --auto"
