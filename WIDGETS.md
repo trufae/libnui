@@ -11,7 +11,7 @@ A document editor can open a file but cannot offer native Save As or veto a clos
 changes are unsaved. A searchable table can display results but cannot
 select a matching row through the API.
 
-This is a source review of the public interface and five implementations.
+This is a source review of the public interface and six implementations.
 A missing operation below means app code cannot request it through libnui.
 A toolkit may still provide it interactively, for example native text undo.
 The proposals are recommendations, not existing calls or delivery commitments.
@@ -80,16 +80,16 @@ has no documented cross-thread guarantee.
 
 ## What changes by backend
 
-| Area | Cocoa | GTK4 | Win32 | term | libvtk |
-| --- | --- | --- | --- | --- | --- |
-| Layout | Stack views, grid appends in creation order | Boxes and explicit grid coordinates | Top-level column and special-case rows, box orientation ignored | Page flow and cell coordinates | Native boxes, grid built from sorted rows without empty tracks |
-| Split and scroll | Split and scroll views | Paned and scrolled windows | Fixed side-by-side panes, scroll returns its child | Boxes, page follows focus | Boxes, no independent viewport |
-| Tabs and groups | Native | Native | Native tab switching, limited child layout | Choice cycles pages, group heading | Choice dialog switches pages, labeled box |
-| Editing | Native fields and text views | Native entries and text views | ANSI edit controls | Cell editor, three visible multiline rows | Native entries, one per line, masked button for passwords |
-| Table | Native table with data source | Grid of labels, selection always returns -1 | List view populated per cell | Up to five visible data rows | Button per row, joined cell text |
-| Tree | Outline view | Tree view, expands on insertion | Tree view | Indented rows | Indented buttons |
-| Window and commands | App menu and window views | Window actions, latest window for dialogs | Latest window used for child creation and timers | One active page, command list | Native VTK windows, menus and dialogs |
-| Pointer events | Canvas | Canvas, primary press/release | Canvas | Focusable controls, limited buttons, no motion reporting | Per-control hook during mounting, canvas coordinates scaled |
+| Area | Cocoa | GTK4 | Win32 | term | libvtk | SDL |
+| --- | --- | --- | --- | --- | --- | --- |
+| Layout | Stack views, grid appends in creation order | Boxes and explicit grid coordinates | Top-level column and special-case rows, box orientation ignored | Page flow and cell coordinates | Native boxes, grid built from sorted rows without empty tracks | Weighted rows, columns and equal-height grid tracks |
+| Split and scroll | Split and scroll views | Paned and scrolled windows | Fixed side-by-side panes, scroll returns its child | Boxes, page follows focus | Boxes, no independent viewport | Fixed boxes, page follows focus |
+| Tabs and groups | Native | Native | Native tab switching, limited child layout | Choice cycles pages, group heading | Choice dialog switches pages, labeled box | Segmented tabs, titled panels |
+| Editing | Native fields and text views | Native entries and text views | ANSI edit controls | Cell editor, three visible multiline rows | Native entries, one per line, masked button for passwords | ASCII bitmap display, masked passwords and on-screen keyboard |
+| Table | Native table with data source | Grid of labels, selection always returns -1 | List view populated per cell | Up to five visible data rows | Button per row, joined cell text | Five visible data rows, on-demand cells |
+| Tree | Outline view | Tree view, expands on insertion | Tree view | Indented rows | Indented buttons | Indented selectable rows |
+| Window and commands | App menu and window views | Window actions, latest window for dialogs | Latest window used for child creation and timers | One active page, command list | Native VTK windows, menus and dialogs | One page, controller menus and modal prompts |
+| Pointer events | Canvas | Canvas, primary press/release | Canvas | Focusable controls, limited buttons, no motion reporting | Per-control hook during mounting, canvas coordinates scaled | Control-relative mouse events and slider drags |
 
 ### Source findings that affect portability
 

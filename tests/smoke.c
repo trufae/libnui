@@ -61,11 +61,15 @@ int main(int argc, char **argv) {
     puts("Running headless. Run in a terminal to see the widgets.");
     automatic = true;
   }
-#else
+#elif NUI_BACKEND != NUI_SDL
   automatic = true;
 #endif
   nui_init();
+#if NUI_BACKEND == NUI_SDL
+  nui_ctl *w = nui_window_new("libnui smoke", 720, 800);
+#else
   nui_ctl *w = nui_window_new("libnui smoke", 480, 480);
+#endif
   nui_ctl *box = nui_box_new(true);
   if (!automatic) {
     nui_ctl *close = nui_button_new("Close");

@@ -9,13 +9,14 @@ backend differences and proposed additions.
 ## Build with cfpkg
 
 Use a version of `cfpkg` with native C feature support. Cocoa is the default.
-Select exactly one of `cocoa`, `gtk4`, `win32`, `term` or `libvtk` at compile
+Select exactly one of `cocoa`, `gtk4`, `win32`, `term`, `sdl` or `libvtk` at compile
 time. Use `-nf` to switch backends. It combines `-n` (disable defaults)
 and `-f` (enable a feature).
 
 ```sh
 cfpkg test
 cfpkg test -nf term
+cfpkg test -nf sdl
 cfpkg build --lib -nf gtk4
 ```
 
@@ -35,11 +36,54 @@ Make writes the archive to `build/<backend>/libnui.a`.
 | `make BACKEND=cocoa` (macOS) | `-framework AppKit -framework CoreGraphics -lobjc` |
 | `make BACKEND=gtk4` (other Unix) | GTK 4.10 or later, `pkg-config --libs gtk4` |
 | `make BACKEND=win32` (Windows) | MinGW, `-luser32 -lgdi32 -lcomctl32 -lcomdlg32` |
+| `make BACKEND=sdl` | SDL 3.2 or later, `pkg-config --libs sdl3` |
 | `make BACKEND=term` (POSIX terminal) | ncurses, `pkg-config --libs ncursesw` or `-lncurses` |
 | `make BACKEND=libvtk` (POSIX terminal) | V toolkit C API, `-L../vtk/build -lvtk` |
 
 For Windows cross-builds set `CC=x86_64-w64-mingw32-gcc` and
 `AR=x86_64-w64-mingw32-ar`.
+
+## SDL consoles and embedded displays
+
+```sh
+make BACKEND=sdl smoke
+./build/sdl/smoke
+SDL_VIDEO_DRIVER=dummy make BACKEND=sdl test
+```
+
+SDL draws a single scrollable page with a mint focus outline. It scales in
+integer steps, uses the built-in bitmap font and can fall back to software
+rendering. The event loop sleeps between input, redraws and timers. Try a
+320 x 240 window for a handheld layout. The demo stays open until you
+choose Close, press Escape or use the controller's back action.
+
+| Gamepad | Keyboard | Action |
+| --- | --- | --- |
+| D-pad or left stick | Arrows | Move focus, change a value with left/right, select list rows with up/down |
+| Shoulders | Shift-Tab / Tab | Previous / next control, including out of a list |
+| South (A) | Enter | Activate a control. On a field, A opens the on-screen keyboard and Enter submits or inserts a newline |
+| East (B) | Escape | Close keyboard or menu, cancel a dialog, or exit |
+| West (X) | Backspace | Delete the previous character |
+| North (Y) | F2 | Open the focused control's context menu |
+| Start | F10 | Open application menus |
+
+On the on-screen keyboard, use Aa for case, Sp for space, NL for newline,
+OK to submit and X to close. Mouse input supports clicking, slider drags,
+wheel scrolling and right-click menus. Unmapped joysticks use the first
+two axes, hat and SDL gamepad button numbers (0 accepts, 1 goes back).
+
+For GPIO buttons, encoders or another controller, include
+[`nui_sdl.h`](src/nui_sdl.h) and post one action per step. For example,
+a rotary encoder can send `nui_sdl_post(clockwise ? NUI_SDL_NEXT : NUI_SDL_PREVIOUS)`
+and `nui_sdl_post(NUI_SDL_ACCEPT)` on press. The function queues an SDL
+event and returns false on failure. Device threads can post after
+`nui_init` and until the main loop exits. Keep widget calls on the UI thread.
+
+The font displays printable ASCII. Other UTF-8 characters are retained in
+fields and shown as question marks. Long captions clip to available space.
+Split panes use fixed boxes and scroll wrappers share page scrolling.
+File and color dialogs take a path or six hexadecimal digits. SDL owns
+the event loop for this backend.
 
 ## Terminal apps
 

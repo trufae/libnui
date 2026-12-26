@@ -22,6 +22,9 @@ flags = ["-Wno-deprecated-declarations"]
 [features.win32]
 libs = ["user32", "gdi32", "comctl32", "comdlg32"]
 
+[features.sdl]
+pkg-config = ["sdl3 >= 3.2"]
+
 [features.term]
 libs = ["ncurses"]
 
@@ -45,6 +48,10 @@ sources = ["src/gtk4.c"]
 feature = "win32"
 sources = ["src/win32.c"]
 
+[group.sdl]
+feature = "sdl"
+sources = ["src/sdl.c"]
+
 [group.term]
 feature = "term"
 sources = ["src/term.c"]
@@ -57,7 +64,7 @@ sources = ["src/libvtk.c"]
 name = "nui"
 path = "src/nui.c"
 sources = ["src/nui.c"]
-groups = ["cocoa", "gtk4", "win32", "term", "libvtk"]
+groups = ["cocoa", "gtk4", "win32", "term", "libvtk", "sdl"]
 type = ["static"]
 
 [[bin]]

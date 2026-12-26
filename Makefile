@@ -20,6 +20,9 @@ else ifeq ($(BACKEND),win32)
 FLAGS += -DNUI_BACKEND=NUI_WIN32
 LIBS = -luser32 -lgdi32 -lcomctl32 -lcomdlg32
 EXE = .exe
+else ifeq ($(BACKEND),sdl)
+FLAGS += -DNUI_BACKEND=NUI_SDL $(shell pkg-config --cflags sdl3)
+LIBS = $(shell pkg-config --libs sdl3)
 else ifeq ($(BACKEND),term)
 FLAGS += -DNUI_BACKEND=NUI_TERM
 LIBS = $(shell pkg-config --libs ncursesw 2>/dev/null || echo -lncurses)
@@ -29,7 +32,7 @@ VTK_LIBDIR ?= $(abspath $(VTK_DIR)/build)
 FLAGS += -DNUI_BACKEND=NUI_LIBVTK -I"$(VTK_DIR)/include"
 LIBS = -L"$(VTK_LIBDIR)" -Wl,-rpath,"$(VTK_LIBDIR)" -lvtk
 else
-$(error BACKEND must be cocoa, gtk4, win32, term or libvtk)
+$(error BACKEND must be cocoa, gtk4, win32, term, sdl or libvtk)
 endif
 
 .PHONY: all smoke test clean
@@ -38,7 +41,18 @@ all: $(LIB)
 $(OUT):
 	mkdir -p $@
 
-$(OUT)/term.o: src/terminal.inc
+$(OUT)/term.o: src/terminal.inc src/widgets.inc
+$(OUT)/sdl.o: src/widgets.inc src/nui_sdl.h
+ifeq ($(BACKEND),sdl)
+$(OUT)/input: tests/sdl.c $(LIB)
+	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LIBS) $(LDLIBS) -o $@
+
+.PHONY: test-input
+test-input: $(OUT)/input
+	$(OUT)/input
+
+test: test-input
+endif
 ifeq ($(BACKEND),libvtk)
 $(OUT)/libvtk.o: $(VTK_DIR)/include/vtk.h
 $(OUT)/native: tests/libvtk.c $(LIB)
